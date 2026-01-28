@@ -107,20 +107,20 @@ Task sheets must start with `g_`, e.g.: `g_Project1`, `g_Development`.
 
 | Column | Description |
 |--------|-------------|
-| Задача | Task name |
+| Task | Task name |
 | DDL | Deadline (format: DD.MM.YYYY) |
-| Взято в работу | Work start date |
-| Статус | Current task status |
-| Исполнители | Executor names, comma-separated |
+| Start Date | Work start date |
+| Status | Current task status (use "In Progress" or "Review") |
+| Executors | Executor names, comma-separated |
 
 ### `tech` Sheet (executor mapping)
 
-| Имя | Telegram |
-|-----|----------|
-| Ivanov | ivanov |
-| Petrov | petrov |
+| Name | Telegram |
+|------|----------|
+| John | john_doe |
+| Jane | jane_smith |
 
-Names from the "Исполнители" column are converted to @mentions using this mapping.
+Names from the "Executors" column are converted to @mentions using this mapping.
 
 ## Bot Commands
 
@@ -156,8 +156,8 @@ Task status for 17.01.2026:
 | Category | Condition |
 |----------|-----------|
 | Due today | DDL == TODAY |
-| In progress | Start date ≤ TODAY ≤ DDL |
-| Overdue | TODAY > DDL and status is "В работе" or "Проверка" |
+| In progress | Start Date ≤ TODAY ≤ DDL |
+| Overdue | TODAY > DDL and status is "In Progress" or "Review" |
 
 ## Logs
 

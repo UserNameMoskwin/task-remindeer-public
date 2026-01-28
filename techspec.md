@@ -14,11 +14,11 @@ Telegram bot for automatic and manual publishing of daily task reports from Goog
 
 | Column | Description |
 |--------|-------------|
-| Задача | task name |
+| Task | task name |
 | DDL | deadline |
-| Взято в работу | start date |
-| Статус | task status |
-| Исполнители | executor names |
+| Start Date | start date |
+| Status | task status |
+| Executors | executor names |
 
 **Tech Sheet** (`tech`) — mapping of executor names → Telegram @username.
 
@@ -29,8 +29,8 @@ Telegram bot for automatic and manual publishing of daily task reports from Goog
 | Category | Condition | Display |
 |----------|-----------|---------|
 | Due today | `DDL == TODAY` | task + link + @executors + status |
-| In progress | `Start date ≤ TODAY ≤ DDL` | task + link + @executors |
-| Overdue | `TODAY > DDL` AND status ∈ {В работе, Проверка} | task + link + @executors + status |
+| In progress | `Start Date ≤ TODAY ≤ DDL` | task + link + @executors |
+| Overdue | `TODAY > DDL` AND status ∈ {In Progress, Review} | task + link + @executors + status |
 
 ## 4. Report Format
 

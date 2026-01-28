@@ -17,14 +17,14 @@ from logger import log_google_sheets_error, log_sheets_read, logger
 SCOPES = ["https://www.googleapis.com/auth/spreadsheets.readonly"]
 
 # Required column names
-COL_TASK = "Задача"
+COL_TASK = "Task"
 COL_DEADLINE = "DDL"
-COL_START_DATE = "Взято в работу"
-COL_STATUS = "Статус"
-COL_EXECUTORS = "Исполнители"
+COL_START_DATE = "Start Date"
+COL_STATUS = "Status"
+COL_EXECUTORS = "Executors"
 
 # Active statuses (tasks that should be shown in reports)
-ACTIVE_STATUSES = {"В работе", "Проверка"}
+ACTIVE_STATUSES = {"In Progress", "Review"}
 
 
 @dataclass
@@ -214,7 +214,7 @@ class GoogleSheetsClient:
             header = values[0]
             col_indices = {}
             for i, col_name in enumerate(header):
-                # Strip whitespace and trailing asterisk (some sheets use "Задача*" format)
+                # Strip whitespace and trailing asterisk (some sheets use "Task*" format)
                 col_name = col_name.strip().rstrip("*")
                 if col_name == COL_TASK:
                     col_indices["task"] = i

@@ -26,8 +26,8 @@ from logger import (
 # Persistent keyboard with main commands
 MAIN_KEYBOARD = ReplyKeyboardMarkup(
     [
-        [KeyboardButton("📊 Отчёт"), KeyboardButton("🔧 Статус")],
-        [KeyboardButton("⚙️ Настройки"), KeyboardButton("🆔 Мой ID")],
+        [KeyboardButton("Report"), KeyboardButton("Status")],
+        [KeyboardButton("Settings"), KeyboardButton("My ID")],
     ],
     resize_keyboard=True,
     is_persistent=True
@@ -35,10 +35,10 @@ MAIN_KEYBOARD = ReplyKeyboardMarkup(
 
 # Button text to command mapping
 BUTTON_COMMANDS = {
-    "📊 Отчёт": "dailystatus",
-    "🔧 Статус": "servicestatus",
-    "⚙️ Настройки": "setup",
-    "🆔 Мой ID": "myid",
+    "Report": "dailystatus",
+    "Status": "servicestatus",
+    "Settings": "setup",
+    "My ID": "myid",
 }
 
 
@@ -64,39 +64,39 @@ def format_report(classified: ClassifiedTasks, today: date, sheets_client: Googl
     """Format the daily status report message."""
     today_str = today.strftime("%d.%m.%Y")
 
-    lines = [f"Статус по задачам на {today_str}:", ""]
+    lines = [f"Task status for {today_str}:", ""]
 
     # Deadline today section
-    lines.append("⚠️ Дедлайн сегодня:")
+    lines.append("Due today:")
     if classified.deadline_today:
         for task in classified.deadline_today:
             lines.append(format_task_line_deadline(task, sheets_client))
     else:
-        lines.append("— нет задач —")
+        lines.append("— no tasks —")
     lines.append("")
 
     # In progress section
-    lines.append("✅ Задачи в работе:")
+    lines.append("In progress:")
     if classified.in_progress:
         for task in classified.in_progress:
             lines.append(format_task_line_in_progress(task, sheets_client))
     else:
-        lines.append("— нет задач —")
+        lines.append("— no tasks —")
     lines.append("")
 
     # Overdue section
-    lines.append("❌ Просроченные задачи:")
+    lines.append("Overdue:")
     if classified.overdue:
         for task in classified.overdue:
             lines.append(format_task_line_overdue(task, sheets_client))
     else:
-        lines.append("— нет задач —")
+        lines.append("— no tasks —")
 
     # Summary section for missing dates
     lines.append("")
-    lines.append("⚠️ Ошибки в таблице:")
-    lines.append(f"• Задач без дедлайна: {classified.no_deadline_count}")
-    lines.append(f"• Задач без даты старта: {classified.no_start_date_count}")
+    lines.append("Spreadsheet errors:")
+    lines.append(f"• Tasks without deadline: {classified.no_deadline_count}")
+    lines.append(f"• Tasks without start date: {classified.no_start_date_count}")
 
     return "\n".join(lines)
 
@@ -119,7 +119,7 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> N
         return
 
     await update.message.reply_text(
-        "Бот запущен. Используйте кнопки ниже.",
+        "Bot started. Use the buttons below.",
         reply_markup=MAIN_KEYBOARD
     )
 
@@ -154,7 +154,7 @@ async def daily_status_command(update: Update, context: ContextTypes.DEFAULT_TYP
     except Exception as e:
         log_telegram_error(e, context="dailystatus command")
         await update.message.reply_text(
-            "Произошла ошибка при формировании отчёта. Попробуйте позже.",
+            "An error occurred while generating the report. Please try again later.",
             reply_markup=MAIN_KEYBOARD
         )
 
@@ -171,45 +171,45 @@ async def service_status_command(update: Update, context: ContextTypes.DEFAULT_T
     log_command("servicestatus", chat_id, user_id, username)
 
     config = get_config()
-    lines = ["🔧 Статус сервиса:", ""]
+    lines = ["Service status:", ""]
 
     # Bot status
-    lines.append("✅ Telegram бот: работает")
+    lines.append("Telegram bot: running")
 
     # Check Google Sheets connection
     try:
         sheets_client = GoogleSheetsClient()
         sheets = sheets_client.get_task_sheets()
-        lines.append(f"✅ Google Sheets: подключено")
-        lines.append(f"   Найдено листов g_*: {len(sheets)}")
+        lines.append(f"Google Sheets: connected")
+        lines.append(f"   Found g_* sheets: {len(sheets)}")
         if sheets:
             for sheet in sheets:
                 lines.append(f"   • {sheet}")
 
         # Load executor map
         executor_map = sheets_client._load_executor_map()
-        lines.append(f"   Исполнителей в tech: {len(executor_map)}")
+        lines.append(f"   Executors in tech: {len(executor_map)}")
 
     except Exception as e:
-        lines.append(f"❌ Google Sheets: ошибка")
+        lines.append(f"Google Sheets: error")
         lines.append(f"   {type(e).__name__}: {e}")
         logger.error(f"Service status check failed: {e}")
 
     lines.append("")
-    lines.append(f"⏰ Автоотчёт: ежедневно в 10:00 (GMT+3)")
+    lines.append(f"Auto-report: daily at 10:00 (GMT+3)")
 
     # Target chat info
     try:
         target_chat = await context.bot.get_chat(config.target_chat_id)
         target_name = target_chat.title or target_chat.username or "Private"
-        lines.append(f"📍 Целевой чат: {target_name} ({config.target_chat_id})")
+        lines.append(f"Target chat: {target_name} ({config.target_chat_id})")
     except Exception:
-        lines.append(f"📍 Целевой чат: {config.target_chat_id}")
+        lines.append(f"Target chat: {config.target_chat_id}")
 
     # Whitelist chats info
     if config.allowed_chat_ids:
         lines.append("")
-        lines.append("📋 Whitelist чаты:")
+        lines.append("Whitelist chats:")
         for wl_chat_id in config.allowed_chat_ids:
             try:
                 wl_chat = await context.bot.get_chat(wl_chat_id)
@@ -219,7 +219,7 @@ async def service_status_command(update: Update, context: ContextTypes.DEFAULT_T
                 lines.append(f"   • {wl_chat_id}")
 
     lines.append("")
-    lines.append(f"🕐 Проверка: {datetime.now().strftime('%d.%m.%Y %H:%M:%S')}")
+    lines.append(f"Checked at: {datetime.now().strftime('%d.%m.%Y %H:%M:%S')}")
 
     await update.message.reply_text(
         "\n".join(lines),
@@ -266,11 +266,11 @@ def update_env_file(key: str, value: str) -> bool:
 def get_setup_keyboard() -> InlineKeyboardMarkup:
     """Get inline keyboard for setup menu."""
     keyboard = [
-        [InlineKeyboardButton("📊 Google Spreadsheet ID", callback_data="setup_spreadsheet")],
-        [InlineKeyboardButton("💬 Разрешённые чаты", callback_data="setup_chats")],
-        [InlineKeyboardButton("👤 Разрешённые пользователи", callback_data="setup_users")],
-        [InlineKeyboardButton("🎯 Целевой чат для отчётов", callback_data="setup_target")],
-        [InlineKeyboardButton("❌ Закрыть", callback_data="setup_close")],
+        [InlineKeyboardButton("Google Spreadsheet ID", callback_data="setup_spreadsheet")],
+        [InlineKeyboardButton("Allowed Chats", callback_data="setup_chats")],
+        [InlineKeyboardButton("Allowed Users", callback_data="setup_users")],
+        [InlineKeyboardButton("Target Chat for Reports", callback_data="setup_target")],
+        [InlineKeyboardButton("Close", callback_data="setup_close")],
     ]
     return InlineKeyboardMarkup(keyboard)
 
@@ -283,14 +283,14 @@ async def setup_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> i
     config = get_config()
 
     lines = [
-        "⚙️ Настройки бота",
+        "Bot Settings",
         "",
-        f"📊 Spreadsheet: {config.google_spreadsheet_id[:20]}...",
-        f"💬 Чаты: {list(config.allowed_chat_ids)}",
-        f"👤 Пользователи: {list(config.allowed_user_ids)}",
-        f"🎯 Целевой чат: {config.target_chat_id}",
+        f"Spreadsheet: {config.google_spreadsheet_id[:20]}...",
+        f"Chats: {list(config.allowed_chat_ids)}",
+        f"Users: {list(config.allowed_user_ids)}",
+        f"Target chat: {config.target_chat_id}",
         "",
-        "Выберите параметр для изменения:"
+        "Select parameter to change:"
     ]
 
     await update.message.reply_text(
@@ -306,30 +306,30 @@ async def setup_button_handler(update: Update, context: ContextTypes.DEFAULT_TYP
     await query.answer()
 
     if query.data == "setup_close":
-        await query.edit_message_text("Настройки закрыты.")
+        await query.edit_message_text("Settings closed.")
         return ConversationHandler.END
 
     prompts = {
         "setup_spreadsheet": (
             "GOOGLE_SPREADSHEET_ID",
-            "Введите ID Google таблицы:\n(из URL: docs.google.com/spreadsheets/d/<b>ID</b>/edit)"
+            "Enter Google Spreadsheet ID:\n(from URL: docs.google.com/spreadsheets/d/<b>ID</b>/edit)"
         ),
         "setup_chats": (
             "ALLOWED_CHAT_IDS",
-            "Введите ID разрешённых чатов через запятую:\n"
-            "Пример: -1001234567890, -1009876543210\n\n"
-            "💡 Чтобы узнать ID чата, добавьте бота в чат и отправьте /myid"
+            "Enter allowed chat IDs separated by comma:\n"
+            "Example: -1001234567890, -1009876543210\n\n"
+            "To find chat ID, add the bot to the chat and send /myid"
         ),
         "setup_users": (
             "ALLOWED_USER_IDS",
-            "Введите ID или @username пользователей через запятую:\n"
-            "Пример: 123456789, @username, 987654321\n\n"
-            "💡 Чтобы узнать свой ID, отправьте /myid"
+            "Enter user IDs separated by comma:\n"
+            "Example: 123456789, 987654321\n\n"
+            "To find your ID, send /myid"
         ),
         "setup_target": (
             "TARGET_CHAT_ID",
-            "Введите ID чата для автоматических отчётов:\n"
-            "Пример: -1001234567890"
+            "Enter chat ID for automatic reports:\n"
+            "Example: -1001234567890"
         ),
     }
 
@@ -348,20 +348,19 @@ async def setup_input_handler(update: Update, context: ContextTypes.DEFAULT_TYPE
     value = update.message.text.strip()
 
     if not key:
-        await update.message.reply_text("Ошибка: неизвестный параметр.", reply_markup=MAIN_KEYBOARD)
+        await update.message.reply_text("Error: unknown parameter.", reply_markup=MAIN_KEYBOARD)
         return ConversationHandler.END
 
     # Process value based on key
     if key == "ALLOWED_CHAT_IDS" or key == "ALLOWED_USER_IDS":
-        # Parse comma-separated values, handle @usernames
+        # Parse comma-separated values
         ids = []
         for item in value.split(","):
             item = item.strip()
             if item.startswith("@"):
-                # Can't resolve username to ID without API call, store as-is for now
                 await update.message.reply_text(
-                    f"⚠️ @username нельзя автоматически преобразовать в ID.\n"
-                    f"Используйте числовой ID. Отправьте /myid чтобы узнать свой ID.",
+                    f"@username cannot be automatically converted to ID.\n"
+                    f"Use numeric ID. Send /myid to find your ID.",
                     reply_markup=MAIN_KEYBOARD
                 )
                 return ConversationHandler.END
@@ -369,7 +368,7 @@ async def setup_input_handler(update: Update, context: ContextTypes.DEFAULT_TYPE
                 ids.append(int(item))
             except ValueError:
                 await update.message.reply_text(
-                    f"❌ Неверный формат: '{item}'. Используйте числовые ID.",
+                    f"Invalid format: '{item}'. Use numeric IDs.",
                     reply_markup=MAIN_KEYBOARD
                 )
                 return ConversationHandler.END
@@ -380,7 +379,7 @@ async def setup_input_handler(update: Update, context: ContextTypes.DEFAULT_TYPE
             int(value)
         except ValueError:
             await update.message.reply_text(
-                "❌ Неверный формат. Введите числовой ID чата.",
+                "Invalid format. Enter numeric chat ID.",
                 reply_markup=MAIN_KEYBOARD
             )
             return ConversationHandler.END
@@ -388,13 +387,13 @@ async def setup_input_handler(update: Update, context: ContextTypes.DEFAULT_TYPE
     # Update .env file
     if update_env_file(key, value):
         await update.message.reply_text(
-            f"✅ {key} обновлён!\n\n"
-            f"⚠️ Перезапустите бота для применения изменений.",
+            f"{key} updated!\n\n"
+            f"Restart the bot to apply changes.",
             reply_markup=MAIN_KEYBOARD
         )
     else:
         await update.message.reply_text(
-            "❌ Ошибка при сохранении настроек.",
+            "Error saving settings.",
             reply_markup=MAIN_KEYBOARD
         )
 
@@ -403,7 +402,7 @@ async def setup_input_handler(update: Update, context: ContextTypes.DEFAULT_TYPE
 
 async def setup_cancel(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """Cancel setup conversation."""
-    await update.message.reply_text("Настройка отменена.", reply_markup=MAIN_KEYBOARD)
+    await update.message.reply_text("Setup cancelled.", reply_markup=MAIN_KEYBOARD)
     return ConversationHandler.END
 
 
@@ -414,16 +413,16 @@ async def myid_command(update: Update, context: ContextTypes.DEFAULT_TYPE) -> No
     chat_id = update.effective_chat.id if update.effective_chat else None
     chat_title = update.effective_chat.title if update.effective_chat else None
 
-    lines = ["🆔 Информация об ID:", ""]
+    lines = ["ID Information:", ""]
 
     if user_id:
-        lines.append(f"👤 Ваш user_id: <code>{user_id}</code>")
+        lines.append(f"Your user_id: <code>{user_id}</code>")
     if username:
         lines.append(f"   Username: @{username}")
     if chat_id:
-        lines.append(f"💬 Chat ID: <code>{chat_id}</code>")
+        lines.append(f"Chat ID: <code>{chat_id}</code>")
     if chat_title:
-        lines.append(f"   Название: {chat_title}")
+        lines.append(f"   Title: {chat_title}")
 
     await update.message.reply_text("\n".join(lines), parse_mode="HTML")
 
@@ -474,11 +473,11 @@ async def send_scheduled_report(application: Application) -> None:
 async def post_init(application: Application) -> None:
     """Set bot commands after initialization."""
     commands = [
-        BotCommand("dailystatus", "Otchet po zadacham"),
-        BotCommand("servicestatus", "Status servisa"),
-        BotCommand("setup", "Nastroyki bota"),
-        BotCommand("myid", "Pokazat ID"),
-        BotCommand("start", "Pokazat menu"),
+        BotCommand("dailystatus", "Task report"),
+        BotCommand("servicestatus", "Service status"),
+        BotCommand("setup", "Bot settings"),
+        BotCommand("myid", "Show ID"),
+        BotCommand("start", "Show menu"),
     ]
     await application.bot.set_my_commands(commands)
     logger.info("Bot commands registered")
@@ -491,7 +490,7 @@ def create_application() -> Application:
     application = Application.builder().token(config.telegram_bot_token).post_init(post_init).build()
 
     # Filter for setup button text
-    setup_button_filter = filters.Text(["⚙️ Настройки"])
+    setup_button_filter = filters.Text(["Settings"])
 
     # Setup conversation handler
     setup_handler = ConversationHandler(
@@ -508,7 +507,7 @@ def create_application() -> Application:
     )
 
     # Filter for other button texts (excluding setup which is handled by ConversationHandler)
-    other_buttons_filter = filters.Text(["📊 Отчёт", "🔧 Статус", "🆔 Мой ID"])
+    other_buttons_filter = filters.Text(["Report", "Status", "My ID"])
 
     # Register handlers
     application.add_handler(setup_handler)
