@@ -2,78 +2,78 @@
 
 ## 1. Purpose
 
-Telegram-бот для автоматической и ручной публикации ежедневного отчёта по задачам из Google Sheets.
+Telegram bot for automatic and manual publishing of daily task reports from Google Sheets.
 
-**Функции:** чтение задач из таблицы → классификация по датам → отправка в Telegram с контролем доступа по whitelist.
+**Functions:** read tasks from spreadsheet → classify by dates → send to Telegram with whitelist access control.
 
 ## 2. Data Source — Google Sheets
 
-**Общее:** один hardcoded Spreadsheet, доступ через Google Sheets API (service account).
+**General:** one hardcoded Spreadsheet, access via Google Sheets API (service account).
 
-**Task Sheets** — листы с префиксом `g_` (пример: `g_Верхнеуровневое управление`).
+**Task Sheets** — sheets with `g_` prefix (example: `g_Project Management`).
 
-| Колонка | Описание |
-|---------|----------|
-| Задача | название задачи |
-| DDL | дедлайн |
-| Взято в работу | дата начала |
-| Статус | статус задачи |
-| Исполнители | имена исполнителей |
+| Column | Description |
+|--------|-------------|
+| Задача | task name |
+| DDL | deadline |
+| Взято в работу | start date |
+| Статус | task status |
+| Исполнители | executor names |
 
-**Tech Sheet** (`tech`) — маппинг имён исполнителей → Telegram @username.
+**Tech Sheet** (`tech`) — mapping of executor names → Telegram @username.
 
 ## 3. Date Logic
 
-`TODAY` — текущая дата (без времени).
+`TODAY` — current date (without time).
 
-| Категория | Условие | Выводить |
-|-----------|---------|----------|
-| Дедлайн сегодня | `DDL == TODAY` | задача + ссылка + @исполнители + статус |
-| В работе | `Взято в работу ≤ TODAY ≤ DDL` | задача + ссылка + @исполнители |
-| Просрочено | `TODAY > DDL` AND статус ∈ {В работе, Проверка} | задача + ссылка + @исполнители + статус |
+| Category | Condition | Display |
+|----------|-----------|---------|
+| Due today | `DDL == TODAY` | task + link + @executors + status |
+| In progress | `Start date ≤ TODAY ≤ DDL` | task + link + @executors |
+| Overdue | `TODAY > DDL` AND status ∈ {В работе, Проверка} | task + link + @executors + status |
 
 ## 4. Report Format
 
 ```
-Статус по задачам на <TODAY>:
+Task status for <TODAY>:
 
-Дедлайн сегодня:
-- <Задача> (<ссылка>). @user1 @user2. <Статус>
+Due today:
+- <Task> (<link>). @user1 @user2. <Status>
 
-Задачи в работе:
-- <Задача> (<ссылка>). @user1
+Tasks in progress:
+- <Task> (<link>). @user1
 
-Просроченные задачи:
-- <Задача> (<ссылка>). @user2. <Статус>
+Overdue tasks:
+- <Task> (<link>). @user2. <Status>
 ```
 
-Если секция пустая: `— нет задач —`
+If section is empty: `— no tasks —`
 
 ## 5. Access Control
 
-- **Групповые чаты:** команды разрешены всем, если `chat_id` в whitelist
-- **Личные сообщения:** только если `user_id` в whitelist
-- **Не в whitelist:** логировать, не отвечать
+- **Group chats:** commands allowed for all if `chat_id` is in whitelist
+- **Private messages:** only if `user_id` is in whitelist
+- **Not in whitelist:** log, don't respond
 
-**Команда:** `/dailyStatus` — ручная генерация отчёта.
+**Command:** `/dailyStatus` — manual report generation.
 
 ## 6. Scheduling
 
-Автоматическая отправка: **ежедневно в 10:00 GMT+3** (внутренний scheduler).
+Automatic sending: **daily at 10:00 GMT+3** (internal scheduler).
 
 ## 7. Logging
 
-Логировать: unauthorized access (chat_id, user_id, timestamp), ошибки Google Sheets API, ошибки Telegram API.
+Log: unauthorized access (chat_id, user_id, timestamp), Google Sheets API errors, Telegram API errors.
 
 ## 8. Technical Requirements
 
 - **Python**
-- Модули: `google_sheets.py`, `telegram_bot.py`, `scheduler.py`, `access_control.py`
-- Секреты только через env-переменные
-- Без заглушек и моков
+- Modules: `google_sheets.py`, `telegram_bot.py`, `scheduler.py`, `access_control.py`
+- Secrets only via environment variables
+- No stubs or mocks
 
 ## 9. Constraints
 
-- Даты в таблице парсятся без ошибок
-- Названия колонок совпадают точно
-- Бот read-only (не модифицирует таблицу)
+- Dates in the spreadsheet are parsed without errors
+- Column names match exactly
+- Bot is read-only (doesn't modify the spreadsheet)
